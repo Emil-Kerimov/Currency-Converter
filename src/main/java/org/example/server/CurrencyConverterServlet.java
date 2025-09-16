@@ -8,6 +8,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.example.Config;
 import org.example.models.ConversionResult;
 
@@ -18,17 +19,20 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 @WebServlet("/convert")
+@Slf4j
 public class CurrencyConverterServlet extends HttpServlet {
     private Gson gson = new Gson();
     private Config config;
 
     @Override
     public void init() throws ServletException {
+        log.info("Init CurrencyConverterServlet");
         config = Config.getInstance();
     }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        log.debug("start processing doGet");
         resp.setContentType("application/json");
         resp.setCharacterEncoding("UTF-8");
 
@@ -37,6 +41,7 @@ public class CurrencyConverterServlet extends HttpServlet {
         double amount;
         try {
             amount = Double.parseDouble(req.getParameter("amount"));
+            log.debug("request params: from {}, to {}, amount {}", fromCurrency,toCurrency, amount);
         } catch (NumberFormatException e){
             sendError(resp, "Incorrect sum format");
             return;
@@ -81,6 +86,7 @@ public class CurrencyConverterServlet extends HttpServlet {
 
     }
     private void sendError(HttpServletResponse response, String message) throws  IOException{
+        log.warn("sending error to client: {}", message);
         response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         JsonObject error = new JsonObject();
         error.addProperty("error", message);
