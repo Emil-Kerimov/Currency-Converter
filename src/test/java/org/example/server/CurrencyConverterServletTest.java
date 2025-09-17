@@ -48,6 +48,7 @@ class CurrencyConverterServletTest {
         System.out.printf("jsonResponse: %s\n", jsonResponse);
         assertTrue(jsonResponse.contains("convertedAmount"));
         assertTrue(jsonResponse.contains("rate"));
+
     }
 
     @Test
@@ -60,7 +61,7 @@ class CurrencyConverterServletTest {
 
         String jsonResponse = responseWriter.toString();
         assertTrue(jsonResponse.contains("error"));
-        assertTrue(jsonResponse.contains("Incorrect sum format"));
+        assertTrue(jsonResponse.contains("Incorrect amount format"));
     }
 
     @Test
