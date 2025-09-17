@@ -1,11 +1,13 @@
 package org.example;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ConfigTest {
     @Test
+    @DisplayName("when try to get instance from 2 objects of Config result should be same")
     void testGetInstance_ReturnsSameResult(){
     Config config1 = Config.getInstance();
     Config config2 = Config.getInstance();
@@ -14,6 +16,7 @@ class ConfigTest {
 }
 
     @Test
+    @DisplayName("API key should be existing non-empty value")
     void testGetApiKey_ReturnsExpectedValue(){
         Config config = Config.getInstance();
         String apiKey = config.getApiKey();
@@ -23,6 +26,7 @@ class ConfigTest {
     }
 
     @Test
+    @DisplayName("Base api url should contains exchangerate-api.com")
     void testGetBaseAPI_ReturnsExpectedValue(){
         Config config = Config.getInstance();
         String baseUrl = config.getApiBaseUrl();

@@ -2,8 +2,10 @@ package org.example.server;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.example.Config;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -15,6 +17,7 @@ import java.io.StringWriter;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
+@Slf4j
 @ExtendWith(MockitoExtension.class)
 class CurrencyConverterServletTest {
     @Mock
@@ -37,6 +40,7 @@ class CurrencyConverterServletTest {
     }
 
     @Test
+    @DisplayName("Servlet with valid parameters should return response with converted amount and rate")
     void testDoGet_WithValidParameters() throws Exception {
         when(request.getParameter("amount")).thenReturn("100");
         when(request.getParameter("from")).thenReturn("USD");
@@ -45,13 +49,14 @@ class CurrencyConverterServletTest {
         servlet.doGet(request, response);
 
         String jsonResponse = responseWriter.toString();
-        System.out.printf("jsonResponse: %s\n", jsonResponse);
+        log.debug("jsonResponse: {}", jsonResponse);
         assertTrue(jsonResponse.contains("convertedAmount"));
         assertTrue(jsonResponse.contains("rate"));
 
     }
 
     @Test
+    @DisplayName("doGet method with invalid parameters should have response with error message")
     void testDoGet_WithInvalidAmount() throws Exception {
         when(request.getParameter("amount")).thenReturn("invalid");
         when(request.getParameter("from")).thenReturn("USD");
@@ -65,6 +70,7 @@ class CurrencyConverterServletTest {
     }
 
     @Test
+    @DisplayName("doGet method with missing parameters should have response with error message")
     void testDoGet_WithMissingParameters() throws Exception {
         when(request.getParameter("amount")).thenReturn("100");
         when(request.getParameter("from")).thenReturn(null);
