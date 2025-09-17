@@ -41,9 +41,9 @@ public class CurrencyConverterServlet extends HttpServlet {
 
     private void updateRatesCache() {
         log.debug("preloading top 3 rates");
-        preloadRate("USD","UAH");
-        preloadRate("EUR","UAH");
-        preloadRate("USD","EUR");
+        loadRate("USD","UAH");
+        loadRate("EUR","UAH");
+        loadRate("USD","EUR");
     }
 
 
@@ -63,18 +63,16 @@ public class CurrencyConverterServlet extends HttpServlet {
             sendError(resp, "Incorrect amount format");
             return;
         }
-
         String cacheKey = fromCurrency + "_" + toCurrency;
-        Double rate = rateCache.get(cacheKey);
 
+        Double rate = rateCache.get(cacheKey);
+        // if there is no such rate in cache load rate from service and save to cache
         if(rate == null){
-            if (preloadRate(fromCurrency, toCurrency)) {
+            if (loadRate(fromCurrency, toCurrency)) {
                 rate = rateCache.get(fromCurrency + "_" + toCurrency);
             } else {
                 sendError(resp, "can not load rate from service for" + fromCurrency + "_" + toCurrency);
             }
-        } else {
-            log.info("rate was loaded from cache");
         }
 
         if(rate!= null){
@@ -90,7 +88,7 @@ public class CurrencyConverterServlet extends HttpServlet {
 
     }
 
-    private boolean preloadRate(String fromCurrency, String toCurrency) {
+    private boolean loadRate(String fromCurrency, String toCurrency) {
         String response = null;
         try {
             response = callExchangeApi(fromCurrency, toCurrency);
